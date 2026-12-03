@@ -5,7 +5,7 @@ import (
 )
 
 var Root = &cobra.Command{
-	Use:               "marauderctl",
+	Use:               "marauderctl <install|query|start|uninstall|list|update|search|library> [subcommands] [flags]",
 	Version:           Version,
 	Short:             "The CLI backend for Marauder Launcher",
 	SilenceErrors:     true,

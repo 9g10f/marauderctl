@@ -15,7 +15,7 @@ func Uninstall() *cobra.Command {
 	var installPath string
 
 	cmd := &cobra.Command{
-		Use:           "uninstall <game-id>@[game-version]",
+		Use:           "uninstall <game-id>@[game-version] [flags]",
 		Short:         "Uninstall a game",
 		SilenceUsage:  true,
 		SilenceErrors: true,

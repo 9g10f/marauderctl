@@ -26,7 +26,7 @@ func Install() *cobra.Command {
 	var noSeeding bool
 
 	cmd := &cobra.Command{
-		Use:           "install <game-id>@[game-version]",
+		Use:           "install <game-id>@[game-version] [flags]",
 		Short:         "Install a game",
 		SilenceUsage:  true,
 		SilenceErrors: true,

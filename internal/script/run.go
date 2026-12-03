@@ -71,7 +71,7 @@ func RunScript(script []string, installFlags cstructs.InstallFlags, gameMeta cst
 		os.Setenv("TORRENT_STORAGE_DEFAULT_FILE_IO", "classic")
 	}
 
-	// Resume progress
+	// Resume progress (if the previous installation was exited early)
 	progress, err := GetProgress(gameMeta)
 	if err != nil {
 		progress = 0

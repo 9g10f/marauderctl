@@ -16,7 +16,7 @@ func Query() *cobra.Command {
 	var installPath string
 
 	cmd := &cobra.Command{
-		Use:           "query <game-id>@[game-version] <query-param:script|latest-version|versions|*>",
+		Use:           "query <game-id>@[game-version] <query-param:script|latest-version|versions|*> [flags]",
 		Short:         "Get information about a game",
 		Args:          cobra.ExactArgs(2),
 		SilenceUsage:  true,

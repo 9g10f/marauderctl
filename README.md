@@ -25,7 +25,8 @@ marauderctl is the CLI backend for Marauder Launcher. You can use it to install 
 > This project is still under heavy development, use it with caution.
 
 ## Installation
-You can install `marauderctl` from our install script:
+To download the `marauderctl` binaries you can go to our [GitHub Releases](https://github.com/9g10f/marauderctl/releases).
+If you have Go installed and prefer to built it from source, you can by our install script:
 ```
 curl -fsSL https://codeberg.org/9g10f/marauderctl/raw/branch/main/install.sh | bash
 ```

@@ -19,7 +19,7 @@ func Search() *cobra.Command {
 	var limit int
 
 	cmd := &cobra.Command{
-		Use:           "search <text>",
+		Use:           "search <text> [flags]",
 		Short:         "Search for a game",
 		SilenceUsage:  true,
 		SilenceErrors: true,

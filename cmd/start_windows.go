@@ -9,6 +9,7 @@ import (
 	"os/exec"
 	"os/signal"
 	"path/filepath"
+	"strings"
 	"sync/atomic"
 	"time"
 
@@ -25,7 +26,7 @@ func Start() *cobra.Command {
 	var installPath string
 
 	cmd := &cobra.Command{
-		Use:           "start <game-id>@[game-version]",
+		Use:           "start <game-id>@[game-version] [flags]",
 		Short:         "Start a game",
 		SilenceUsage:  true,
 		SilenceErrors: true,
@@ -53,6 +54,10 @@ func Start() *cobra.Command {
 
 			vars, err := script.ParseLocalScriptVariables(gameMeta)
 			if err != nil {
+				if strings.HasPrefix(err.Error(), "ParseLocalScriptVariables: Unable to open environment file") {
+					return fmt.Errorf("Start: Specified game isn't installed\nHint: Run 'marauderctl install %s' to install this game", gameMeta.Game)
+				}
+
 				return err
 			}
 

@@ -15,7 +15,7 @@ func Library() *cobra.Command {
 	var installPath string
 
 	cmd := &cobra.Command{
-		Use:           "library <command>",
+		Use:           "library <create|disable|remove|clean> [flags]",
 		Short:         "Modifies a Marauder library (install path)",
 		SilenceUsage:  true,
 		SilenceErrors: true,
@@ -45,7 +45,12 @@ func Library() *cobra.Command {
 				} else {
 					return fmt.Errorf("Library: Unable to analyse ipath file: '%v': %v", filepath.Join(installPath, ".marauder.ipath"), err)
 				}
+
+				fmt.Println("Library: Marauder library created successfully.")
 			case "disable":
+				// There is no 'enable' command
+				// If you want to enable a library use 'create' instead
+
 				if _, err := os.Stat(filepath.Join(installPath, ".marauder.ipath")); err == nil {
 					err := os.Remove(filepath.Join(installPath, ".marauder.ipath"))
 					if err != nil {
@@ -56,6 +61,8 @@ func Library() *cobra.Command {
 				} else {
 					return fmt.Errorf("Library: Unable to analyse ipath file: '%v': %v", filepath.Join(installPath, ".marauder.ipath"), err)
 				}
+
+				fmt.Println("Library: Marauder library disabled successfully.")
 			case "remove":
 				if _, err := os.Stat(filepath.Join(installPath, ".marauder.ipath")); err == nil {
 					err := os.Remove(filepath.Join(installPath, ".marauder.ipath"))
@@ -72,8 +79,24 @@ func Library() *cobra.Command {
 				if err != nil {
 					return fmt.Errorf("Library: Unable to remove game files: %v", err)
 				}
+
+				fmt.Println("Library: Marauder library removed successfully.")
 			case "clean":
-				// Remove all game files but leave the library
+				entries, err := os.ReadDir(installPath)
+				if err != nil {
+					return fmt.Errorf("Library: Unable to list entries in the path: %v", err)
+				}
+
+				for _, entry := range entries {
+					if entry.Name() != ".marauder.ipath" {
+						err := os.RemoveAll(filepath.Join(installPath, entry.Name()))
+						if err != nil {
+							return fmt.Errorf("Library: Unable to remove path: '%v'", filepath.Join(installPath, entry.Name()))
+						}
+					}
+				}
+
+				fmt.Println("Library: Marauder library cleaned successfully.")
 			}
 
 			return nil

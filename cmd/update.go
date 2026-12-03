@@ -27,7 +27,7 @@ func Update() *cobra.Command {
 	var noSeeding bool
 
 	cmd := &cobra.Command{
-		Use:           "update <game-id>",
+		Use:           "update <game-id> [flags]",
 		Short:         "Update an installed game to the latest version",
 		SilenceUsage:  true,
 		SilenceErrors: true,

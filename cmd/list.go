@@ -15,7 +15,7 @@ func List() *cobra.Command {
 	var installPath string
 
 	cmd := &cobra.Command{
-		Use:           "list",
+		Use:           "list [flags]",
 		Short:         "List all installed games",
 		SilenceUsage:  true,
 		SilenceErrors: true,

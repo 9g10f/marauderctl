@@ -17,17 +17,17 @@ import (
 var progressRe = regexp.MustCompile(`^\s*(\d{1,3})%`)
 
 func GetProgressFrom7zLine(line []byte) (int, bool) {
-    m := progressRe.FindSubmatch(line)
-    if m == nil {
-        return 0, false
-    }
+	m := progressRe.FindSubmatch(line)
+	if m == nil {
+		return 0, false
+	}
 
-    p, err := strconv.Atoi(string(m[1]))
-    if err != nil {
-        return 0, false
-    }
+	p, err := strconv.Atoi(string(m[1]))
+	if err != nil {
+		return 0, false
+	}
 
-    return p, true
+	return p, true
 }
 
 func HandleLine(line []byte, start time.Time, source string, installFlags cstructs.InstallFlags) {
@@ -45,7 +45,7 @@ func HandleLine(line []byte, start time.Time, source string, installFlags cstruc
 
 	var eta int
 	if avgSpeed > 0 {
-		eta = int(float64(100 - completed) / avgSpeed)
+		eta = int(float64(100-completed) / avgSpeed)
 	}
 
 	hours := eta / 3600
@@ -98,15 +98,16 @@ func Unzip(source string, unzipLogger logging.Logger, installFlags cstructs.Inst
 			}
 		}
 
-		_, err = unzipLogger.Write([]byte{b})
-		if err != nil {
-			command.Process.Kill()
-			return fmt.Errorf("Unzip: Error while running 7z: %v", err)
-		}
-
 		switch b {
 		case '\r', '\n', '\b':
 			HandleLine(line, start, source, installFlags)
+
+			_, err = unzipLogger.Write(line)
+			if err != nil {
+				command.Process.Kill()
+				return fmt.Errorf("Unzip: Error while running 7z: %v", err)
+			}
+
 			line = []byte{}
 		default:
 			line = append(line, b)

@@ -262,6 +262,13 @@ func ProtonRun(gameExe string, proton string, gameMeta cstructs.GameMeta) (*exec
 		}
 	}
 
+	if !IsEnvSet(env, "NATIVE_WINMM_FIRST") {
+		nativeWinmmFirst, ok := vars["native-winmm-first"]
+		if ok && nativeWinmmFirst == "true" {
+			env = append(env, "WINEDLLOVERRIDES=\"winmm=n,b\"")
+		}
+	}
+
 	cmd.Env = env
 	cmd.Dir = filepath.Dir(gameExe)
 	cmd.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
