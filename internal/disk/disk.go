@@ -16,12 +16,12 @@ import (
 func VerifyAvailableSize(gameMeta cstructs.GameMeta) error {
 	freeSpace, err := GetAvailableSpace(root(gameMeta.InstallPath))
 	if err != nil {
-		return err
+		return fmt.Errorf("VerifyAvailableSize: %v", err)
 	}
 
 	fullScript, err := script.GetScript(gameMeta)
 	if err != nil {
-		return err
+		return fmt.Errorf("VerifyAvailableSize: %v", err)
 	}
 
 	vars := script.ParseScriptVariables(fullScript, gameMeta)

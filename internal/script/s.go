@@ -83,7 +83,7 @@ func GetScript(gameMeta cstructs.GameMeta) ([]string, error) {
 
 	err = ValidateScript(fullScript)
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("GetScript: %v", err)
 	}
 
 	return fullScript, nil

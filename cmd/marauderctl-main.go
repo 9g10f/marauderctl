@@ -2,7 +2,7 @@ package cmd
 
 // This file defines MarauderCtl, controls the version and organizes all commands
 
-var Version = "0.0.28"
+var Version = "0.0.29"
 
 func MarauderCtl() error {
 	Root.AddCommand(Install())

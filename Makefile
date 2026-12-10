@@ -3,7 +3,7 @@ SRC := ./
 BUILD := ./build/
 RELEASE := ./dist/
 
-BUILDFLAGS := -trimpath
+BUILDFLAGS := -trimpath -ldflags="-s -w"
 
 GO ?= go
 

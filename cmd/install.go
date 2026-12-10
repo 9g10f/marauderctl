@@ -52,12 +52,12 @@ func Install() *cobra.Command {
 
 			fullScript, err := script.GetScript(gameMeta)
 			if err != nil {
-				return err
+				return fmt.Errorf("Install: %v", err)
 			}
 
 			gameScript, err := script.GetVersionedScript(fullScript, gameMeta)
 			if err != nil {
-				return err
+				return fmt.Errorf("Install: %v", err)
 			}
 
 			scriptVars := script.ParseScriptVariables(fullScript, gameMeta)
@@ -65,7 +65,7 @@ func Install() *cobra.Command {
 			if !force {
 				err = disk.VerifyAvailableSize(gameMeta)
 				if err != nil {
-					return err
+					return fmt.Errorf("Install: %v", err)
 				}
 			}
 
@@ -85,7 +85,7 @@ func Install() *cobra.Command {
 
 			isDone, err := gameMeta.IsDone()
 			if err != nil {
-				return err
+				return fmt.Errorf("Install: %v", err)
 			}
 
 			if isDone {
@@ -112,12 +112,12 @@ func Install() *cobra.Command {
 
 			err = script.RunScript(gameScript, installFlags, gameMeta)
 			if err != nil {
-				return err
+				return fmt.Errorf("Install: %v", err)
 			}
 
 			err = gameMeta.SetDone()
 			if err != nil {
-				return err
+				return fmt.Errorf("Install: %v", err)
 			}
 
 			if gameMeta.GetVersion() == "latest" {
