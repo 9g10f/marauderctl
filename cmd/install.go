@@ -20,13 +20,14 @@ import (
 func Install() *cobra.Command {
 	var server string
 	var installPath string
-	var force bool // Ignores the device's remaining size for installation, and ignores script safety
+	var force bool  // Ignores the device's remaining size for installation
+	var unsafe bool // Runs unsafe scripts
 	var resumeline int
 	var outputStyle string // Default, JSON, Silent
 	var noSeeding bool
 
 	cmd := &cobra.Command{
-		Use:           "install <game-id>@[game-version] [flags]",
+		Use:           "install <game-id>[@<game-version>/@latest] [flags]",
 		Short:         "Install a game",
 		SilenceUsage:  true,
 		SilenceErrors: true,
@@ -45,6 +46,7 @@ func Install() *cobra.Command {
 
 			installFlags := cstructs.InstallFlags{
 				Force:       force,
+				Unsafe:      unsafe,
 				ResumeLine:  resumeline,
 				OutputStyle: outputStyle,
 				NoSeeding:   noSeeding,
@@ -77,9 +79,9 @@ func Install() *cobra.Command {
 			// Check if provided path is a Marauder library
 			if _, err := os.Stat(filepath.Join(installPath, ".marauder.ipath")); err != nil {
 				if errors.Is(err, os.ErrNotExist) {
-					return fmt.Errorf("Update: Provided path is not a Marauder library")
+					return fmt.Errorf("Install: Provided path is not a Marauder library")
 				} else {
-					return fmt.Errorf("Update: Unable to analyse ipath file: %v", err)
+					return fmt.Errorf("Install: Unable to analyse ipath file: %v", err)
 				}
 			}
 
@@ -136,6 +138,8 @@ func Install() *cobra.Command {
 				}
 			}
 
+			fmt.Println("Game successfully installed.")
+
 			return nil
 		},
 	}
@@ -143,6 +147,7 @@ func Install() *cobra.Command {
 	cmd.Flags().StringVarP(&server, "server", "s", DEFAULTSERVER(), "Server with install scripts")
 	cmd.Flags().StringVarP(&installPath, "install-path", "p", DEFAULTINSTALLPATH(), "Folder path for game installation")
 	cmd.Flags().BoolVarP(&force, "force", "f", false, "Ignore warnings and proceed with installation regardless")
+	cmd.Flags().BoolVarP(&unsafe, "unsafe", "u", false, "Run install script in unsafe mode")
 	cmd.Flags().IntVarP(&resumeline, "resume-line", "r", 0, "Resume installation from a specified install script line number")
 	cmd.Flags().StringVarP(&outputStyle, "output-style", "o", "default", "Output style")
 	cmd.Flags().BoolVar(&noSeeding, "no-seeding", false, "Disables BitTorrent seeding")

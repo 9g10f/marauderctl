@@ -95,6 +95,7 @@ func (g GameMeta) IsDone() (bool, error) {
 
 type InstallFlags struct {
 	Force       bool
+	Unsafe      bool
 	ResumeLine  int
 	OutputStyle string
 	NoSeeding   bool

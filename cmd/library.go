@@ -46,7 +46,7 @@ func Library() *cobra.Command {
 					return fmt.Errorf("Library: Unable to analyse ipath file: '%v': %v", filepath.Join(installPath, ".marauder.ipath"), err)
 				}
 
-				fmt.Println("Library: Marauder library created successfully.")
+				fmt.Println("Marauder library created successfully.")
 			case "disable":
 				// There is no 'enable' command
 				// If you want to enable a library use 'create' instead
@@ -62,7 +62,7 @@ func Library() *cobra.Command {
 					return fmt.Errorf("Library: Unable to analyse ipath file: '%v': %v", filepath.Join(installPath, ".marauder.ipath"), err)
 				}
 
-				fmt.Println("Library: Marauder library disabled successfully.")
+				fmt.Println("Marauder library disabled successfully.")
 			case "remove":
 				if _, err := os.Stat(filepath.Join(installPath, ".marauder.ipath")); err == nil {
 					err := os.Remove(filepath.Join(installPath, ".marauder.ipath"))
@@ -80,7 +80,7 @@ func Library() *cobra.Command {
 					return fmt.Errorf("Library: Unable to remove game files: %v", err)
 				}
 
-				fmt.Println("Library: Marauder library removed successfully.")
+				fmt.Println("Marauder library removed successfully.")
 			case "clean":
 				entries, err := os.ReadDir(installPath)
 				if err != nil {
@@ -96,7 +96,7 @@ func Library() *cobra.Command {
 					}
 				}
 
-				fmt.Println("Library: Marauder library cleaned successfully.")
+				fmt.Println("Marauder library cleaned successfully.")
 			}
 
 			return nil
