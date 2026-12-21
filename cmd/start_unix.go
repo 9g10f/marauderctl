@@ -30,7 +30,7 @@ func Start() *cobra.Command {
 	var protonPath string
 
 	cmd := &cobra.Command{
-		Use:           "start <game-id>@[game-version] [flags]",
+		Use:           "start <game-id>[@<game-version>/@latest] [flags]",
 		Short:         "Start a game",
 		SilenceUsage:  true,
 		SilenceErrors: true,

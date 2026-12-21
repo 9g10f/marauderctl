@@ -5,7 +5,6 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
-	"syscall"
 	"time"
 
 	"codeberg.org/9g10f/marauderctl/internal/cstructs"
@@ -16,17 +15,17 @@ import (
 func IsInInstallDirectory(path string, installDirectory string) (bool, error) {
 	installDirectoryAbs, err := filepath.Abs(installDirectory)
 	if err != nil {
-		return false, err
+		return false, fmt.Errorf("IsInInstallDirectory: Unable to get absolute representation of the path: '%v'", installDirectory)
 	}
 
 	pathAbs, err := filepath.Abs(path)
 	if err != nil {
-		return false, err
+		return false, fmt.Errorf("IsInInstallDirectory: Unable to get absolute representation of the path: '%v'", path)
 	}
 
 	rel, err := filepath.Rel(installDirectoryAbs, pathAbs)
 	if err != nil {
-		return false, err
+		return false, fmt.Errorf("IsInInstallDirectory: Failed to get relative of the paths: '%v' & '%v'", installDirectoryAbs, pathAbs)
 	}
 
 	if rel == "." {
@@ -37,12 +36,8 @@ func IsInInstallDirectory(path string, installDirectory string) (bool, error) {
 		return false, nil
 	}
 
-	return true, nil // TODO: Add proper error handling
+	return true, nil
 }
-
-// ERROR_SHARING_VIOLATION is not exported by the standard syscall package on Windows
-// Its value (32) is fixed by the Windows API
-const ERROR_SHARING_VIOLATION syscall.Errno = 32
 
 // Runs the versioned script
 func RunScript(script []string, installFlags cstructs.InstallFlags, gameMeta cstructs.GameMeta) error {
@@ -65,12 +60,6 @@ func RunScript(script []string, installFlags cstructs.InstallFlags, gameMeta cst
 		Location: "7z",
 	}
 
-	// Set torrent setting to close mapped files
-	_, ok := os.LookupEnv("TORRENT_STORAGE_DEFAULT_FILE_IO")
-	if !ok {
-		os.Setenv("TORRENT_STORAGE_DEFAULT_FILE_IO", "classic")
-	}
-
 	// Resume progress (if the previous installation was exited early)
 	progress, err := GetProgress(gameMeta)
 	if err != nil {
@@ -91,7 +80,7 @@ func RunScript(script []string, installFlags cstructs.InstallFlags, gameMeta cst
 
 		command, err := shellwords.SplitPosix(line)
 		if err != nil {
-			return fmt.Errorf("RunScript: Unable to split command: '%v'", command)
+			return fmt.Errorf("RunScript: Unable to split command: '%v'", line)
 		}
 
 		if len(command) > 0 { // Skip blank lines
@@ -170,7 +159,7 @@ func RunScript(script []string, installFlags cstructs.InstallFlags, gameMeta cst
 					}
 
 					for _, source := range trueFilepathGlob {
-						if !installFlags.Force {
+						if !installFlags.Unsafe {
 							isInInstallDirectory, err := IsInInstallDirectory(source, gameMeta.GetDirectory())
 							if err != nil {
 								return fmt.Errorf("RunScript: %v", err)
@@ -218,10 +207,10 @@ func RunScript(script []string, installFlags cstructs.InstallFlags, gameMeta cst
 					}
 
 					for _, source := range trueFilepathGlob {
-						if !installFlags.Force {
+						if !installFlags.Unsafe {
 							isInInstallDirectory, err := IsInInstallDirectory(source, gameMeta.GetDirectory())
 							if err != nil {
-								return fmt.Errorf("RunScript: %v", err)
+								return fmt.Errorf("RunScript: rm: %v", err)
 							}
 
 							if !isInInstallDirectory {
@@ -235,36 +224,9 @@ func RunScript(script []string, installFlags cstructs.InstallFlags, gameMeta cst
 							fmt.Printf("\r\033[2K{\"task\": \"Removing files\", \"details\": \"Removing %v\", \"progress\": 0, \"eta\": 0}", source)
 						}
 
-						var err error
-						success := false
-						for attempts := 0; attempts < 5; attempts++ {
-							err = os.RemoveAll(source)
-							if err == nil {
-								success = true
-								break
-							}
-
-							pathError, ok := err.(*os.PathError)
-							if ok {
-								sysError, ok := pathError.Err.(syscall.Errno)
-								if ok {
-									// Linux doesn't have an equivalent to Windows sharing violation so it won't throw an error in that situation
-									// Checking for it everytime isn't harmfull on Linux machines because the error that shares the same error number, EPIPE (Broken pipe), can't happen in an unlink or rmdir syscall
-									if sysError == ERROR_SHARING_VIOLATION {
-										// If the file(s) we are trying to delete is/are locked, retry 5 times with 250 millisecond intervals before finally crashing
-										time.Sleep(250 * time.Millisecond)
-										continue
-									}
-								} else {
-									return fmt.Errorf("RunScript: rm: Unable to remove path: '%v': %v", source, err)
-								}
-							} else {
-								return fmt.Errorf("RunScript: rm: Unable to remove path: '%v': %v", source, err)
-							}
-						}
-
-						if !success {
-							return fmt.Errorf("RunScript: rm: Unable to remove path: '%v': %v", source, err)
+						err := os.RemoveAll(source)
+						if err != nil {
+							return fmt.Errorf("RunScript: rm: Unable to remove path: %v", err)
 						}
 
 						if installFlags.OutputStyle == "default" {
@@ -314,7 +276,7 @@ func RunScript(script []string, installFlags cstructs.InstallFlags, gameMeta cst
 					destination := filepathDestinationGlob[0]
 
 					for _, source := range sources {
-						if !installFlags.Force {
+						if !installFlags.Unsafe {
 							isInInstallDirectory, err := IsInInstallDirectory(source, gameMeta.GetDirectory())
 							if err != nil {
 								return fmt.Errorf("RunScript: %v", err)
@@ -393,7 +355,7 @@ func RunScript(script []string, installFlags cstructs.InstallFlags, gameMeta cst
 
 					destinationInfo, err := os.Stat(destination)
 					if os.IsNotExist(err) {
-						if !installFlags.Force {
+						if !installFlags.Unsafe {
 							isInInstallDirectory, err := IsInInstallDirectory(sources[0], gameMeta.GetDirectory())
 							if err != nil {
 								return fmt.Errorf("RunScript: %v", err)
@@ -442,7 +404,7 @@ func RunScript(script []string, installFlags cstructs.InstallFlags, gameMeta cst
 					for _, source := range sources {
 						target := filepath.Join(destination, filepath.Base(source))
 
-						if !installFlags.Force {
+						if !installFlags.Unsafe {
 							isInInstallDirectory, err := IsInInstallDirectory(source, gameMeta.GetDirectory())
 							if err != nil {
 								return fmt.Errorf("RunScript: %v", err)

@@ -6,7 +6,7 @@
 <a href="https://codeberg.org/9g10f/marauderctl"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fcodeberg.org%2Fapi%2Fv1%2Frepos%2F9g10f%2Fmarauderctl&query=%24.stars_count&label=stars&logo=codeberg" alt="Stars"></a>
 <a href="https://codeberg.org/9g10f/marauderctl/forks"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fcodeberg.org%2Fapi%2Fv1%2Frepos%2F9g10f%2Fmarauderctl&query=%24.forks_count&label=forks&logo=codeberg" alt="Forks"></a>
 <a href="https://codeberg.org/9g10f/marauderctl/tags"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fcodeberg.org%2Fapi%2Fv1%2Frepos%2F9g10f%2Fmarauderctl%2Ftags&query=%24.0.name&label=tag&color=white" alt="Tag"></a>
-<a href="LICENSE"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fapi.github.com%2Frepos%2F9g10f%2Fmarauderctl%2Flicense&query=%24.license.spdx_id&label=license&color=white" alt="License"></a>
+<a href="https://codeberg.org/9g10f/marauderctl/src/branch/main/LICENSE"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fapi.github.com%2Frepos%2F9g10f%2Fmarauderctl%2Flicense&query=%24.license.spdx_id&label=license&color=white" alt="License"></a>
 <br>
 <img src="https://img.shields.io/badge/platform-Linux%20%7C%20Windows%20%7C%20FreeBSD%20%7C%20macOS-green" alt="Platforms">
 </div>
@@ -46,15 +46,15 @@ marauderctl search <search-term>
 ```
 Now that you know it's `game-id` you can install it. But it's best to first always check the scripts for malicious code:
 ```
-marauderctl query <game-id>@[game-version/latest] script
+marauderctl query <game-id>[@<game-version>/@latest] script
 ```
 This prints the script of the game you selected. After checking the script install it by running:
 ```
-marauderctl install <game-id>@[game-version/latest]
+marauderctl install <game-id>[@<game-version>/@latest]
 ```
 You can also run your games with:
 ```
-marauderctl start <game-id>@[game-version/latest]
+marauderctl start <game-id>[@<game-version>/@latest]
 ```
 You can see all the games locally installed with:
 ```
@@ -66,7 +66,7 @@ marauderctl update <game-id>
 ```
 And you can uninstall games with:
 ```
-marauderctl uninstall <game-id>@[game-version/latest]
+marauderctl uninstall <game-id>[@<game-version>/@latest]
 ```
 
 What this looks like in practice:

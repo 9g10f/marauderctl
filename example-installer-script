@@ -7,7 +7,7 @@ set steam-app-id = "3376250"
 set logo = "https://shared.fastly.steamstatic.com/community_assets/images/apps/3376250/b31ae2d14421ea4bd549481dbab10f4972ef72d0.jpg"
 set banner = "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/3376250/24924fe6b073b5cad501b6aae3bce3f56e17f8dd/library_hero.jpg"
 
-set native-winmm-first = true
+set wine-dll-overrides = "OnlineFix64=n;winmm=n,b"
 
 @v1.1.5
 set max-size = 1389526877

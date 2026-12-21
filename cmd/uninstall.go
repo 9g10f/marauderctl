@@ -15,7 +15,7 @@ func Uninstall() *cobra.Command {
 	var installPath string
 
 	cmd := &cobra.Command{
-		Use:           "uninstall <game-id>@[game-version] [flags]",
+		Use:           "uninstall <game-id>[@<game-version>/@latest] [flags]",
 		Short:         "Uninstall a game",
 		SilenceUsage:  true,
 		SilenceErrors: true,
@@ -31,6 +31,8 @@ func Uninstall() *cobra.Command {
 			if err != nil {
 				return fmt.Errorf("Uninstall: Unable to remove game install directory: %v", err)
 			}
+
+			fmt.Println("Game successfully uninstalled.")
 
 			return nil
 		},
