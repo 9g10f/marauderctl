@@ -32,14 +32,14 @@ func Search() *cobra.Command {
 
 			results, err := script.Search(args[0], server, limit)
 			if err != nil {
-				return err
+				return fmt.Errorf("Query: %v", err)
 			}
 
 			if outputStyle == "default" {
 				for _, result := range results {
 					fullScript, err := script.GetScript(cstructs.GameMeta{Game: result, Server: server})
 					if err != nil {
-						return err
+						return fmt.Errorf("Query: %v", err)
 					}
 
 					vars := script.ParseGlobalScriptVariables(fullScript)

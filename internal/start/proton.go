@@ -262,10 +262,10 @@ func ProtonRun(gameExe string, proton string, gameMeta cstructs.GameMeta) (*exec
 		}
 	}
 
-	if !IsEnvSet(env, "NATIVE_WINMM_FIRST") {
-		nativeWinmmFirst, ok := vars["native-winmm-first"]
-		if ok && nativeWinmmFirst == "true" {
-			env = append(env, "WINEDLLOVERRIDES=\"winmm=n,b\"")
+	if !IsEnvSet(env, "WINEDLLOVERRIDES") {
+		wineDLLOverrides, ok := vars["wine-dll-overrides"]
+		if ok {
+			env = append(env, "WINEDLLOVERRIDES="+wineDLLOverrides)
 		}
 	}
 

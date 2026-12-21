@@ -32,26 +32,26 @@ func Query() *cobra.Command {
 			case "script":
 				fullScript, err := script.GetScript(gameMeta)
 				if err != nil {
-					return err
+					return fmt.Errorf("Query: %v", err)
 				}
 
 				gameScript, err := script.GetVersionedScript(fullScript, gameMeta)
 				if err != nil {
-					return err
+					return fmt.Errorf("Query: %v", err)
 				}
 
 				fmt.Println(strings.Join(gameScript, "\n"))
 			case "latest-version":
 				gameScript, err := script.GetScript(gameMeta)
 				if err != nil {
-					return err
+					return fmt.Errorf("Query: %v", err)
 				}
 
 				fmt.Println(script.ParseGameLatestVersion(gameScript))
 			case "versions":
 				gameScript, err := script.GetScript(gameMeta)
 				if err != nil {
-					return err
+					return fmt.Errorf("Query: %v", err)
 				}
 
 				fmt.Println(script.ParseGameVersions(gameScript))

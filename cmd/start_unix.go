@@ -47,27 +47,28 @@ func Start() *cobra.Command {
 				Server:      server,
 			}
 
-			st := time.Now()
-
-			// marauderctl saves runtime logs
-			logfile, err := logging.GetRuntimeLogFile(st, gameMeta)
-			if err != nil {
-				return err
-			}
-			defer logfile.Close()
-
-			logger := logging.Logger{
-				File:     logfile,
-				Location: "game",
-			}
-
+			// Verify that the game is installed before starting logs
 			vars, err := script.ParseLocalScriptVariables(gameMeta)
 			if err != nil {
 				if strings.HasPrefix(err.Error(), "ParseLocalScriptVariables: Unable to open environment file") {
 					return fmt.Errorf("Start: Specified game isn't installed\nHint: Run 'marauderctl install %s' to install this game", gameMeta.Game)
 				}
 
-				return err
+				return fmt.Errorf("Start: %v", err)
+			}
+
+			st := time.Now()
+
+			// marauderctl saves runtime logs
+			logfile, err := logging.GetRuntimeLogFile(st, gameMeta)
+			if err != nil {
+				return fmt.Errorf("Start: %v", err)
+			}
+			defer logfile.Close()
+
+			logger := logging.Logger{
+				File:     logfile,
+				Location: "game",
 			}
 
 			// Even tho all enviroment variables are optional for install you can't start games that have no 'exe' variable
@@ -91,7 +92,7 @@ func Start() *cobra.Command {
 					// Find installed Proton versions and run the best one
 					proton, err = start.GetProton()
 					if err != nil {
-						return err
+						return fmt.Errorf("Start: %v", err)
 					}
 				} else {
 					proton = protonPath
@@ -99,7 +100,7 @@ func Start() *cobra.Command {
 
 				command, err = start.ProtonRun(exePath, proton, gameMeta)
 				if err != nil {
-					return err
+					return fmt.Errorf("Start: %v", err)
 				}
 			}
 

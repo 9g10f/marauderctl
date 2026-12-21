@@ -51,7 +51,7 @@ func RunScript(script []string, installFlags cstructs.InstallFlags, gameMeta cst
 	// Log the installation to a file
 	logfile, err := logging.GetInstallLogFile(st, gameMeta)
 	if err != nil {
-		return err
+		return fmt.Errorf("RunScript: %v", err)
 	}
 	defer logfile.Close()
 
@@ -81,7 +81,7 @@ func RunScript(script []string, installFlags cstructs.InstallFlags, gameMeta cst
 
 	err = WriteProgress(progress, gameMeta)
 	if err != nil {
-		return err
+		return fmt.Errorf("RunScript: %v", err)
 	}
 
 	for linen, line := range script {
@@ -101,7 +101,7 @@ func RunScript(script []string, installFlags cstructs.InstallFlags, gameMeta cst
 
 				err := WriteProgress(progress, gameMeta)
 				if err != nil {
-					return err
+					return fmt.Errorf("RunScript: %v", err)
 				}
 
 				continue
@@ -114,7 +114,7 @@ func RunScript(script []string, installFlags cstructs.InstallFlags, gameMeta cst
 
 				err := WriteProgress(progress, gameMeta)
 				if err != nil {
-					return err
+					return fmt.Errorf("RunScript: %v", err)
 				}
 
 				continue
@@ -135,12 +135,12 @@ func RunScript(script []string, installFlags cstructs.InstallFlags, gameMeta cst
 					if strings.HasPrefix(downloadURL, "magnet:") {
 						err := DownloadTorrentMagnet(downloadURL, torrentLogger, installFlags, gameMeta)
 						if err != nil {
-							return err
+							return fmt.Errorf("RunScript: %v", err)
 						}
 					} else {
 						err := Download(downloadURL, installFlags, gameMeta)
 						if err != nil {
-							return err
+							return fmt.Errorf("RunScript: %v", err)
 						}
 					}
 
@@ -173,7 +173,7 @@ func RunScript(script []string, installFlags cstructs.InstallFlags, gameMeta cst
 						if !installFlags.Force {
 							isInInstallDirectory, err := IsInInstallDirectory(source, gameMeta.GetDirectory())
 							if err != nil {
-								return err
+								return fmt.Errorf("RunScript: %v", err)
 							}
 
 							if !isInInstallDirectory {
@@ -189,7 +189,7 @@ func RunScript(script []string, installFlags cstructs.InstallFlags, gameMeta cst
 
 						err := Unzip(source, unzipLogger, installFlags)
 						if err != nil {
-							return err
+							return fmt.Errorf("RunScript: %v", err)
 						}
 
 						if installFlags.OutputStyle == "default" {
@@ -221,7 +221,7 @@ func RunScript(script []string, installFlags cstructs.InstallFlags, gameMeta cst
 						if !installFlags.Force {
 							isInInstallDirectory, err := IsInInstallDirectory(source, gameMeta.GetDirectory())
 							if err != nil {
-								return err
+								return fmt.Errorf("RunScript: %v", err)
 							}
 
 							if !isInInstallDirectory {
@@ -317,7 +317,7 @@ func RunScript(script []string, installFlags cstructs.InstallFlags, gameMeta cst
 						if !installFlags.Force {
 							isInInstallDirectory, err := IsInInstallDirectory(source, gameMeta.GetDirectory())
 							if err != nil {
-								return err
+								return fmt.Errorf("RunScript: %v", err)
 							}
 
 							if !isInInstallDirectory {
@@ -326,7 +326,7 @@ func RunScript(script []string, installFlags cstructs.InstallFlags, gameMeta cst
 
 							isInInstallDirectory, err = IsInInstallDirectory(destination, gameMeta.GetDirectory())
 							if err != nil {
-								return err
+								return fmt.Errorf("RunScript: %v", err)
 							}
 
 							if !isInInstallDirectory {
@@ -342,7 +342,7 @@ func RunScript(script []string, installFlags cstructs.InstallFlags, gameMeta cst
 
 						err := RsyncA(source, destination)
 						if err != nil {
-							return err
+							return fmt.Errorf("RunScript: %v", err)
 						}
 
 						if installFlags.OutputStyle == "default" {
@@ -396,7 +396,7 @@ func RunScript(script []string, installFlags cstructs.InstallFlags, gameMeta cst
 						if !installFlags.Force {
 							isInInstallDirectory, err := IsInInstallDirectory(sources[0], gameMeta.GetDirectory())
 							if err != nil {
-								return err
+								return fmt.Errorf("RunScript: %v", err)
 							}
 
 							if !isInInstallDirectory {
@@ -405,7 +405,7 @@ func RunScript(script []string, installFlags cstructs.InstallFlags, gameMeta cst
 
 							isInInstallDirectory, err = IsInInstallDirectory(destination, gameMeta.GetDirectory())
 							if err != nil {
-								return err
+								return fmt.Errorf("RunScript: %v", err)
 							}
 
 							if !isInInstallDirectory {
@@ -445,7 +445,7 @@ func RunScript(script []string, installFlags cstructs.InstallFlags, gameMeta cst
 						if !installFlags.Force {
 							isInInstallDirectory, err := IsInInstallDirectory(source, gameMeta.GetDirectory())
 							if err != nil {
-								return err
+								return fmt.Errorf("RunScript: %v", err)
 							}
 
 							if !isInInstallDirectory {
@@ -454,7 +454,7 @@ func RunScript(script []string, installFlags cstructs.InstallFlags, gameMeta cst
 
 							isInInstallDirectory, err = IsInInstallDirectory(target, gameMeta.GetDirectory())
 							if err != nil {
-								return err
+								return fmt.Errorf("RunScript: %v", err)
 							}
 
 							if !isInInstallDirectory {
@@ -487,7 +487,7 @@ func RunScript(script []string, installFlags cstructs.InstallFlags, gameMeta cst
 
 		err = WriteProgress(progress, gameMeta)
 		if err != nil {
-			return err
+			return fmt.Errorf("RunScript: %v", err)
 		}
 	}
 
